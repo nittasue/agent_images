@@ -1,10 +1,5 @@
 FROM debian:trixie-slim
 
-# User ID and Group ID for agent
-ARG UID=1000
-ARG GID=1000
-ARG WORKDIR=/workspace
-
 # Prepare NodeSource repository keys
 # - curl/gnupg/openssl are used to securely add the NodeSource apt repository
 # - Node.js installation itself is done in the next RUN block
@@ -24,13 +19,13 @@ RUN apt-get update \
 # Install runtimes and common tools for agent workflows
 # - nodejs/python3: runtime for agent CLIs and helper scripts
 # - keep python3 only; pip/venv/dev headers are intentionally omitted
-# - git/sudo/jq: repository and shell operations
+# - git/jq: repository and shell operations
 # - openssh-client: ssh/ssh-agent/ssh-add for git@github.com push via agent forwarding
 # - file/ripgrep/fd-find/less/tree: investigation and navigation
 # - make/zip/unzip/time: build, packaging, and profiling helpers
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        nodejs python3 git sudo jq openssh-client \
+        nodejs python3 git jq openssh-client \
         file ripgrep fd-find less tree make zip unzip time \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && apt-get purge -y --auto-remove gnupg \
@@ -53,10 +48,3 @@ RUN arch=${TARGETARCH:-$(uname -m)} && \
 RUN mkdir -p /etc/ssh \
     && ssh-keyscan github.com >> /etc/ssh/ssh_known_hosts \
     && chmod 644 /etc/ssh/ssh_known_hosts
-
-# Create agent user
-RUN groupadd -g ${GID} agent \
-    && useradd -ml -u ${UID} -g ${GID} agent
-
-WORKDIR ${WORKDIR}
-USER agent

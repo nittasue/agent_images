@@ -29,13 +29,14 @@ make build-pi FORCE=1
 
 ```bash
 docker run --rm -it \
+    -u $(id -u):$(id -g) \
     -e ANTHROPIC_API_KEY \
-    -v $(pwd):/workspaces/main \
-    -v ~/.pi/agent:/home/agent/.pi/agent \
+    -v $(pwd):/workspace \
+    -v ~/.pi/agent:$HOME/.pi/agent \
     agent/pi
 ```
 
-ホストの作業ディレクトリを `/workspaces/main` にマウントし、
+ホストの作業ディレクトリを `/workspace` にマウントし、
 設定・認証情報・セッションを永続化するために `~/.pi/agent` をマウントしています。
 
 > [!NOTE]
@@ -48,7 +49,7 @@ docker run --rm -it \
 - **イメージ名**: `agent/pi`
 - **ベースイメージ**: `agent/base`
 - **エントリポイント**: `pi`
-- **実行ユーザー**: `agent` (非特権)
+- **実行ユーザー**: 使う側で指定 (`-u`)
 
 ### 永続化が必要なディレクトリ
 
@@ -57,7 +58,7 @@ Pi Coding Agent の設定やデータをコンテナの再作成後も引き継�
 
 | コンテナ内パス | 用途 |
 |---------------|------|
-| `/home/agent/.pi/agent` | エージェントディレクトリ (`settings.json`, `auth.json`, `sessions/`, `extensions/`, `themes/`, `prompts/` など) |
+| `$HOME/.pi/agent` | エージェントディレクトリ (`settings.json`, `auth.json`, `sessions/`, `extensions/`, `themes/`, `prompts/` など) |
 
 `PI_CODING_AGENT_DIR` を指定すると、エージェントディレクトリの場所を変更できます。
 

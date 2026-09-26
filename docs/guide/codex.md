@@ -29,12 +29,13 @@ make build-codex-cli FORCE=1
 
 ```bash
 docker run --rm -it \
-    -v $(pwd):/workspaces/main \
-    -v ~/.codex:/home/agent/.codex \
+    -u $(id -u):$(id -g) \
+    -v $(pwd):/workspace \
+    -v ~/.codex:$HOME/.codex \
     agent/codex
 ```
 
-ホストの作業ディレクトリを `/workspaces/main` にマウントし、
+ホストの作業ディレクトリを `/workspace` にマウントし、
 設定を永続化するために `~/.codex` をマウントしています。
 
 ## イメージ情報
@@ -42,13 +43,13 @@ docker run --rm -it \
 - **イメージ名**: `agent/codex`
 - **ベースイメージ**: `agent/base`
 - **エントリポイント**: `codex`
-- **実行ユーザー**: `agent` (非特権)
+- **実行ユーザー**: 使う側で指定 (`-u`)
 
 ### 永続化が必要なディレクトリ
 
 | コンテナ内パス | 用途 |
 |---------------|------|
-| `/home/agent/.codex` | 設定とデータ |
+| `$HOME/.codex` | 設定とデータ |
 
 ## リンク
 

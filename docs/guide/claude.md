@@ -29,13 +29,14 @@ make build-claude-code FORCE=1
 
 ```bash
 docker run --rm -it \
-    -v $(pwd):/workspaces/main \
-    -v ~/.claude.json:/home/agent/.claude.json \
-    -v ~/.claude:/home/agent/.claude \
+    -u $(id -u):$(id -g) \
+    -v $(pwd):/workspace \
+    -v ~/.claude.json:$HOME/.claude.json \
+    -v ~/.claude:$HOME/.claude \
     agent/claude
 ```
 
-ホストの作業ディレクトリを `/workspaces/main` にマウントし、
+ホストの作業ディレクトリを `/workspace` にマウントし、
 設定を永続化するために `~/.claude.json` と `~/.claude` をマウントしています。
 
 ## イメージ情報
@@ -43,14 +44,14 @@ docker run --rm -it \
 - **イメージ名**: `agent/claude`
 - **ベースイメージ**: `agent/base`
 - **エントリポイント**: `claude`
-- **実行ユーザー**: `agent` (非特権)
+- **実行ユーザー**: 使う側で指定 (`-u`)
 
 ### 永続化が必要なディレクトリ
 
 | コンテナ内パス | 用途 |
 |---------------|------|
-| `/home/agent/.claude` | 設定とデータ |
-| `/home/agent/.claude.json` | 設定ファイル |
+| `$HOME/.claude` | 設定とデータ |
+| `$HOME/.claude.json` | 設定ファイル |
 
 ## リンク
 

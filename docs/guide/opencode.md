@@ -29,12 +29,13 @@ make build-opencode FORCE=1
 
 ```bash
 docker run --rm -it \
-    -v $(pwd):/workspaces/main \
-    -v ~/.config/opencode:/home/agent/.config/opencode \
+    -u $(id -u):$(id -g) \
+    -v $(pwd):/workspace \
+    -v ~/.config/opencode:$HOME/.config/opencode \
     agent/opencode
 ```
 
-ホストの作業ディレクトリを `/workspaces/main` にマウントし、
+ホストの作業ディレクトリを `/workspace` にマウントし、
 設定ファイルを永続化するために `~/.config/opencode` をマウントしています。
 
 ## イメージ情報
@@ -42,7 +43,7 @@ docker run --rm -it \
 - **イメージ名**: `agent/opencode`
 - **ベースイメージ**: `agent/base`
 - **エントリポイント**: `opencode`
-- **実行ユーザー**: `agent` (非特権)
+- **実行ユーザー**: 使う側で指定 (`-u`)
 
 ### 永続化が必要なディレクトリ
 
@@ -51,10 +52,10 @@ OpenCode の設定やデータをコンテナの再作成後も引き継ぐに�
 
 | コンテナ内パス | 用途 |
 |---------------|------|
-| `/home/agent/.config/opencode` | 設定ファイル (`opencode.jsonc` など) |
-| `/home/agent/.cache/opencode` | キャッシュ |
-| `/home/agent/.local/share/opencode` | アプリケーションデータ |
-| `/home/agent/.local/state/opencode` | 状態データ |
+| `$HOME/.config/opencode` | 設定ファイル (`opencode.jsonc` など) |
+| `$HOME/.cache/opencode` | キャッシュ |
+| `$HOME/.local/share/opencode` | アプリケーションデータ |
+| `$HOME/.local/state/opencode` | 状態データ |
 
 ## リンク
 

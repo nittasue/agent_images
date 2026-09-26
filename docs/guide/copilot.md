@@ -29,12 +29,13 @@ make build-copilot FORCE=1
 
 ```bash
 docker run --rm -it \
-    -v $(pwd):/workspaces/main \
-    -v ~/.copilot:/home/agent/.copilot \
+    -u $(id -u):$(id -g) \
+    -v $(pwd):/workspace \
+    -v ~/.copilot:$HOME/.copilot \
     agent/copilot
 ```
 
-ホストの作業ディレクトリを `/workspaces/main` にマウントし、
+ホストの作業ディレクトリを `/workspace` にマウントし、
 設定を永続化するために `~/.copilot` をマウントしています。
 
 ## イメージ情報
@@ -42,13 +43,13 @@ docker run --rm -it \
 - **イメージ名**: `agent/copilot`
 - **ベースイメージ**: `agent/base`
 - **エントリポイント**: `copilot`
-- **実行ユーザー**: `agent` (非特権)
+- **実行ユーザー**: 使う側で指定 (`-u`)
 
 ### 永続化が必要なディレクトリ
 
 | コンテナ内パス | 用途 |
 |---------------|------|
-| `/home/agent/.copilot` | 設定とデータ |
+| `$HOME/.copilot` | 設定とデータ |
 
 ## リンク
 
